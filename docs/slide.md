@@ -34,7 +34,7 @@ style: |
 <br>
 
 EA801 — Lab. de Projetos de Sistemas Embarcados
-06 de novembro de 2026
+29 de novembro de 2026
 
 ---
 
