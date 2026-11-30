@@ -2,6 +2,7 @@
 #include "config.h"
 #include "services/game_engine.h"
 #include "ui/screen_game.h"
+#include "ui/screen_menu.h"
 #include "drivers/buzzer.h"
 
 void taskUI(void *pv) {
@@ -20,11 +21,18 @@ void taskUI(void *pv) {
                             (abs(st.felicidade - felicidade_anterior) >= 2);
         
         if (estado_mudou) {
-            // Estado mudou: redesenha a imagem E o texto
             Serial.print("[UI] Estado mudou para: ");
             Serial.println(st.estado);
-            screen_game_draw_image(st.estado);
-            screen_status_draw();
+
+            if (st.estado != MENU) {
+                if (st.estado == MORTO) {
+                    screen_game_draw_game_over();
+                } else {
+                    // Estado mudou: redesenha a imagem E o texto
+                    screen_game_draw_image(st.estado);
+                    screen_status_draw();
+                }
+            }
             
             estado_anterior = st.estado;
             energia_anterior = st.energia;

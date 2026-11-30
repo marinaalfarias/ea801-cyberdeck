@@ -11,3 +11,4 @@ void som_bravo();
 void som_dormindo();
 void som_morto();
 void som_feliz();
+void som_musica();

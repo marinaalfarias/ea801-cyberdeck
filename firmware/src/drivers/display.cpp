@@ -20,7 +20,7 @@ void display_init() {
 
     // Tente INITR_GREENTAB ou INITR_BLACKTAB
     tft.initR(INITR_GREENTAB); 
-    tft.setRotation(1);
+    tft.setRotation(0);
     tft.fillScreen(ST77XX_BLACK);
     
     Serial.println("[Display] OK.");

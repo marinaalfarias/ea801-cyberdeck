@@ -1,11 +1,14 @@
 #include "game_engine.h"
 #include "config.h"
 #include <Arduino.h>
+#include <string.h>
 
 static StatusCriatura st;
+static char nome_criatura[9] = "TAMA";
+static EstadoCriatura estado_antes_de_dormir = NORMAL;
 
 void game_engine_init() {
-    st.estado = OVO;
+    st.estado = MENU;
     st.fome = FOME_MAX;
     st.felicidade = FELICIDADE_MAX;
     st.energia = ENERGIA_MAX;
@@ -66,6 +69,12 @@ void game_engine_alimentar() {
 void game_engine_brincar() { 
     st.felicidade = min(FELICIDADE_MAX, st.felicidade + 15); 
 }
+void game_engine_banhar() {
+    if (st.estado == MENU || st.estado == MORTO) return;
+
+    st.energia = min(ENERGIA_MAX, st.energia + 10);
+    st.fome = max(0, st.fome - 5);
+}
 void game_engine_sacudir(){
     st.felicidade = max(0, st.felicidade - 10); 
 }
@@ -78,24 +87,36 @@ void game_engine_recarregar() {
 }
 
 void game_engine_set_luz(bool escuro) {
-    if (st.estado == MORTO) return; // morto não dorme
+    if (st.estado == MENU || st.estado == MORTO) return; // Menu e criatura morta não mudam com o LDR
 
     if (escuro && st.estado != DORMINDO) {
-        // Guarda o estado anterior para restaurar quando acordar
-        // (opcional: você pode guardar em uma variável estática)
+        if (st.estado == OVO || st.estado == CHOCANDO) return;
+
+        estado_antes_de_dormir = st.estado;
         st.estado = DORMINDO;
     } 
     else if (!escuro && st.estado == DORMINDO) {
-        // Acorda e volta a ser bebê ou adulto (dependendo da idade)
-        if (st.idade_s > 15) st.estado = NORMAL;
-        else st.estado = OVO;
+        st.estado = estado_antes_de_dormir;
     }
 }
 
-// void game_engine_iniciar_jogo(){
-//     st.estado = OVO;
-//     st.fome = FOME_MAX;
-//     st.felicidade = FELICIDADE_MAX;
-//     st.energia = ENERGIA_MAX;
-//     st.idade_s = 0;
-// }
+void game_engine_iniciar_jogo() {
+    st.estado = OVO;
+    st.fome = FOME_MAX;
+    st.felicidade = FELICIDADE_MAX;
+    st.energia = ENERGIA_MAX;
+    st.idade_s = 0;
+}
+
+void game_engine_set_nome(const char* nome) {
+    strncpy(nome_criatura, nome, sizeof(nome_criatura) - 1);
+    nome_criatura[sizeof(nome_criatura) - 1] = '\0';
+}
+
+const char* game_engine_get_nome() {
+    return nome_criatura;
+}
+
+void game_engine_voltar_menu() {
+    st.estado = MENU;
+}

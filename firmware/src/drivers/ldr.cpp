@@ -1,5 +1,14 @@
 #include "ldr.h"
 #include "pins.h"
+#include <Arduino.h>
+
+namespace {
+const int LIMITE_ESCURO = 1900;
+const int LEITURAS_PARA_MUDAR = 3;
+bool estado_escuro = false;
+int contador_escuro = 0;
+int contador_claro = 0;
+}
 
 void ldr_init() {
     pinMode(PIN_LDR, INPUT);
@@ -7,10 +16,28 @@ void ldr_init() {
 }
 
 int ldr_get_value() {
-    return analogRead(PIN_LDR);
+    long soma = 0;
+    for (int i = 0; i < 5; i++) {
+        soma += analogRead(PIN_LDR);
+        delayMicroseconds(500);
+    }
+    return static_cast<int>(soma / 5);
 }
 
-bool ldr_is_dark() {
-    // Ajuste o valor 2000 conforme o seu circuito (resistor de 1k ou 10k)
-    return analogRead(PIN_LDR) < 500; 
+bool ldr_is_dark(int valor) {
+    if (valor < LIMITE_ESCURO) {
+        contador_escuro++;
+        contador_claro = 0;
+        if (contador_escuro >= LEITURAS_PARA_MUDAR) {
+            estado_escuro = true;
+        }
+    } else {
+        contador_claro++;
+        contador_escuro = 0;
+        if (contador_claro >= LEITURAS_PARA_MUDAR) {
+            estado_escuro = false;
+        }
+    }
+
+    return estado_escuro;
 }

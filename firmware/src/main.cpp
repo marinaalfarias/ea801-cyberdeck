@@ -13,6 +13,7 @@
 #include "services/game_engine.h"
 #include "services/wifi_manager.h"
 #include "services/power_manager.h"
+#include "ui/screen_menu.h"
 
 // --- Protótipos das Tasks (definidas em src/tasks/) ---
 void taskUI(void *pv);
@@ -35,6 +36,9 @@ void setup() {
     
     // Inicialização dos serviços
     game_engine_init();
+
+    // Tela de menu exibida antes da interface do jogo
+    screen_menu_draw();
 
     // Criação das Tasks (descomente estas linhas)
     xTaskCreatePinnedToCore(taskUI,       "UI",       4096, nullptr, 2, nullptr, 1);

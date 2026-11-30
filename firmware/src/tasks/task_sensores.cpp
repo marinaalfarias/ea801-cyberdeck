@@ -7,8 +7,8 @@ void taskSensores(void *pv) {
         // Lê o valor bruto do LDR (0 a 4095)
         int valor_ldr = ldr_get_value();
         
-        // Verifica se está escuro (ajuste o limiar conforme necessário)
-        bool escuro = ldr_is_dark();
+        // Verifica se está escuro com histerese e debounce
+        bool escuro = ldr_is_dark(valor_ldr);
         
         // Imprime no Monitor Serial
         Serial.print("[LDR] Valor: ");
@@ -16,8 +16,10 @@ void taskSensores(void *pv) {
         Serial.print(" | Escuro? ");
         Serial.println(escuro ? "SIM" : "NAO");
         
-        // Avisa o game_engine para mudar o estado (dormir/acordar)
-        game_engine_set_luz(escuro);
+        // O sensor só controla o sono quando um jogo está ativo
+        if (game_engine_status().estado != MENU) {
+            game_engine_set_luz(escuro);
+        }
         
         vTaskDelay(pdMS_TO_TICKS(500)); // Lê a cada 500 ms
     }
